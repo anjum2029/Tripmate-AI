@@ -1,0 +1,244 @@
+{% from "components.html" import navbar, auth_modal, loading_overlay, footer %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TripMate AI — Your Journey, Powered by AI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+  {{ navbar('home') }}
+  {{ loading_overlay() }}
+
+  <!-- Hero Section -->
+  <header class="tm-hero text-white">
+    <div class="container py-5">
+      <div class="row align-items-center py-lg-4">
+        <div class="col-lg-7">
+          <span class="badge rounded-pill tm-hero-badge mb-3 px-3 py-2">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> 6-Agent LangGraph Travel Orchestration
+          </span>
+          <h1 class="display-4 fw-bold mb-3">Your Journey, Powered by AI</h1>
+          <p class="lead tm-hero-subtitle mb-4">
+            Plan smarter, travel better. Let TripMate AI organise your perfect journey.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="#plan-form" class="btn tm-btn-hero btn-lg rounded-pill px-4 fw-semibold">
+              <i class="fa-solid fa-route me-2"></i>Plan My Trip
+            </a>
+            <a href="#destinations" class="btn tm-btn-outline-light btn-lg rounded-pill px-4">
+              Explore Destinations
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-5 mt-4 mt-lg-0">
+          <div class="tm-hero-glass p-4 rounded-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="tm-icon-circle"><i class="fa-solid fa-robot"></i></div>
+              <div>
+                <h6 class="mb-0 fw-bold">Live Multi-Agent Pipeline</h6>
+                <small class="text-white-50">Flights • Hotels • Itinerary • Budget • Maps</small>
+              </div>
+            </div>
+            <ul class="list-unstyled small mb-0 d-grid gap-2">
+              <li><i class="fa-solid fa-circle-check text-info me-2"></i>Real-time AviationStack flight lookup</li>
+              <li><i class="fa-solid fa-circle-check text-info me-2"></i>Tavily web-researched hotel cards</li>
+              <li><i class="fa-solid fa-circle-check text-info me-2"></i>Groq LLM day-by-day schedules &amp; chat</li>
+              <li><i class="fa-solid fa-circle-check text-info me-2"></i>Interactive destination map &amp; directions</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Travel Planning Form -->
+  <section id="plan-form" class="py-5">
+    <div class="container">
+      <div class="tm-card p-4 p-lg-5 shadow-lg border-0">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+          <div>
+            <h2 class="fw-bold mb-1 tm-section-title">Design Your Personalised Trip</h2>
+            <p class="text-muted mb-0">Describe your trip naturally or fill in your exact travel details below.</p>
+          </div>
+          <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mt-2 mt-md-0">
+            <i class="fa-solid fa-shield-halved me-1"></i> Persistent Thread Sessions
+          </span>
+        </div>
+
+        <div id="tmFormAlert" class="alert alert-danger d-none" role="alert"></div>
+
+        <form id="tripPlanForm" novalidate>
+          <div class="mb-4">
+            <label for="natural_language_prompt" class="form-label fw-semibold">
+              <i class="fa-solid fa-sparkles text-primary me-1"></i> Natural Language Request (Optional)
+            </label>
+            <textarea class="form-control tm-input" id="natural_language_prompt" rows="2"
+              placeholder="e.g. Plan a 5-day cultural and food-focused trip from New York to Paris for 2 travelers under $2500 with boutique hotels."></textarea>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="origin" class="form-label fw-semibold">Starting Location *</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa-solid fa-plane-departure"></i></span>
+                <input type="text" class="form-control tm-input" id="origin" placeholder="e.g. New York (JFK)" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="destination" class="form-label fw-semibold">Destination *</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa-solid fa-location-dot"></i></span>
+                <input type="text" class="form-control tm-input" id="destination" placeholder="e.g. Paris, France" required>
+              </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+              <label for="departure_date" class="form-label fw-semibold">Departure Date *</label>
+              <input type="date" class="form-control tm-input" id="departure_date" required>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <label for="return_date" class="form-label fw-semibold">Return Date *</label>
+              <input type="date" class="form-control tm-input" id="return_date" required>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <label for="travelers" class="form-label fw-semibold">Travellers *</label>
+              <input type="number" class="form-control tm-input" id="travelers" min="1" max="20" value="2" required>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <label for="budget" class="form-label fw-semibold">Total Budget (USD) *</label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control tm-input" id="budget" min="100" step="50" value="2500" required>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="travel_style" class="form-label fw-semibold">Travel Style</label>
+              <select class="form-select tm-input" id="travel_style">
+                <option value="Balanced" selected>Balanced</option>
+                <option value="Budget">Budget / Backpacker</option>
+                <option value="Cultural">Cultural &amp; Heritage</option>
+                <option value="Adventure">Adventure &amp; Outdoors</option>
+                <option value="Luxury">Luxury &amp; Relaxation</option>
+                <option value="Family">Family Friendly</option>
+              </select>
+            </div>
+            <div class="col-md-8">
+              <label for="preferences" class="form-label fw-semibold">Travel Preferences (comma-separated)</label>
+              <input type="text" class="form-control tm-input" id="preferences"
+                placeholder="e.g. Museums, Local Street Food, Historic Landmarks, Photography">
+            </div>
+
+            <div class="col-12">
+              <label for="additional_requirements" class="form-label fw-semibold">Additional Requirements</label>
+              <input type="text" class="form-control tm-input" id="additional_requirements"
+                placeholder="e.g. Vegetarian dining options, walkable neighborhood, wheelchair accessible">
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <small class="text-muted">
+              <i class="fa-solid fa-circle-info me-1"></i>
+              All 6 specialised agents will collaborate to build your plan.
+            </small>
+            <button type="submit" class="btn tm-btn-primary btn-lg rounded-pill px-5 fw-semibold">
+              <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Generate AI Travel Plan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Destinations -->
+  <section id="destinations" class="py-5 tm-soft-bg">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold tm-section-title">Popular Destinations</h2>
+        <p class="text-muted">Click any destination to pre-fill your travel planner</p>
+      </div>
+      <div class="row g-4">
+        {% set destinations = [
+          {"name": "Paris, France", "tag": "Art & Romance", "desc": "Iconic museums, riverside cafes, and timeless architecture.", "grad": "tm-dest-paris", "icon": "fa-landmark"},
+          {"name": "Tokyo, Japan", "tag": "Culture & Tech", "desc": "Neon skylines, serene shrines, and world-class culinary alleys.", "grad": "tm-dest-tokyo", "icon": "fa-torii-gate"},
+          {"name": "Bali, Indonesia", "tag": "Tropical Escape", "desc": "Lush rice terraces, cliffside temples, and coastal retreats.", "grad": "tm-dest-bali", "icon": "fa-umbrella-beach"},
+          {"name": "Rome, Italy", "tag": "Ancient History", "desc": "Colosseum wonders, piazza gelatos, and cobblestone charm.", "grad": "tm-dest-rome", "icon": "fa-archway"}
+        ] %}
+        {% for dest in destinations %}
+        <div class="col-md-6 col-lg-3">
+          <div class="card tm-dest-card h-100 border-0 shadow-sm tm-quick-dest" data-destination="{{ dest.name }}">
+            <div class="tm-dest-banner {{ dest.grad }} d-flex flex-column justify-content-between p-3 text-white">
+              <span class="badge bg-white text-dark align-self-start rounded-pill">{{ dest.tag }}</span>
+              <div class="display-6"><i class="fa-solid {{ dest.icon }}"></i></div>
+            </div>
+            <div class="card-body">
+              <h5 class="fw-bold mb-1">{{ dest.name }}</h5>
+              <p class="text-muted small mb-3">{{ dest.desc }}</p>
+              <span class="text-primary small fw-semibold">
+                Plan this trip <i class="fa-solid fa-arrow-right ms-1"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="py-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold tm-section-title">Intelligent Multi-Agent Capabilities</h2>
+        <p class="text-muted">Coordinated by LangGraph with persistent session checkpointing</p>
+      </div>
+      <div class="row g-4 justify-content-center">
+        {% set features = [
+          {"icon": "fa-plane", "title": "AI Flight Finder", "desc": "Queries AviationStack for real flight schedules and airport details without fabricating live prices."},
+          {"icon": "fa-hotel", "title": "Smart Hotel Recommendations", "desc": "Uses Tavily Search to discover stays, facilities, and clearly labeled estimated pricing."},
+          {"icon": "fa-calendar-days", "title": "Personalised Itinerary", "desc": "Groq LLM crafts realistic morning, afternoon, and evening schedules tailored to your style."},
+          {"icon": "fa-wallet", "title": "Budget Estimator", "desc": "Breaks down flights, lodging, food, transit, and activities against your target budget."},
+          {"icon": "fa-comments", "title": "AI Travel Assistant", "desc": "Context-aware chatbot linked to your Thread ID for itinerary Q&A and adjustments."}
+        ] %}
+        {% for feat in features %}
+        <div class="col-md-6 col-lg-4">
+          <div class="tm-card p-4 h-100 border-0 shadow-sm tm-feature-card">
+            <div class="tm-feature-icon mb-3"><i class="fa-solid {{ feat.icon }}"></i></div>
+            <h5 class="fw-bold">{{ feat.title }}</h5>
+            <p class="text-muted small mb-0">{{ feat.desc }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- My Trips Section -->
+  <section id="my-trips" class="py-5 tm-soft-bg">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="fw-bold mb-1 tm-section-title">My Saved Trips</h2>
+          <p class="text-muted mb-0">Resume any previous planning session by its unique Thread ID</p>
+        </div>
+        <button id="refreshTripsBtn" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+          <i class="fa-solid fa-rotate me-1"></i> Refresh
+        </button>
+      </div>
+      <div id="myTripsContainer" class="row g-3">
+        <div class="col-12 text-muted small">Loading saved trips...</div>
+      </div>
+    </div>
+  </section>
+
+  {{ auth_modal() }}
+  {{ footer() }}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

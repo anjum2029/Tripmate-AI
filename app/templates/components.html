@@ -1,0 +1,103 @@
+{% macro navbar(active_page='home') %}
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top tm-navbar">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+      <span class="tm-logo-badge"><i class="fa-solid fa-paper-plane"></i></span>
+      <span>TripMate <span class="tm-brand-accent">AI</span></span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#tmNavMenu"
+      aria-controls="tmNavMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="tmNavMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item">
+          <a class="nav-link {% if active_page == 'home' %}active{% endif %}" href="/">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/#destinations">Explore Destinations</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/#my-trips" id="navMyTrips">My Trips</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/#features">About</a>
+        </li>
+        <li class="nav-item ms-lg-2">
+          <button class="btn tm-btn-outline-light btn-sm px-3 rounded-pill" data-bs-toggle="modal"
+            data-bs-target="#authModal">
+            <i class="fa-regular fa-user me-1"></i> Login / Sign Up
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endmacro %}
+
+{% macro auth_modal() %}
+<div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content tm-card border-0">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">
+          <i class="fa-solid fa-compass text-primary me-2"></i>Welcome to TripMate AI
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="text-muted small mb-3">
+          TripMate AI saves your trips automatically by unique session Thread ID so you can plan right away without
+          mandatory sign-up.
+        </p>
+        <form id="demoAuthForm">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address</label>
+            <input type="email" class="form-control" placeholder="traveler@tripmate.ai" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" class="form-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn tm-btn-primary w-100 rounded-pill py-2">
+            Continue as Guest Traveler
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro loading_overlay() %}
+<div id="tmLoadingOverlay" class="tm-loading-overlay d-none" aria-live="polite">
+  <div class="tm-loading-card text-center">
+    <div class="tm-spinner mb-3"></div>
+    <h4 class="fw-bold mb-2">Coordinating Your Multi-Agent Travel Team</h4>
+    <p class="text-muted mb-3" id="tmLoadingStep">
+      Validating your travel requirements...
+    </p>
+    <div class="tm-agent-pills d-flex flex-wrap justify-content-center gap-2">
+      <span class="badge rounded-pill tm-agent-pill active" data-step="0">1. Input Agent</span>
+      <span class="badge rounded-pill tm-agent-pill" data-step="1">2. Flight Agent</span>
+      <span class="badge rounded-pill tm-agent-pill" data-step="2">3. Hotel Agent</span>
+      <span class="badge rounded-pill tm-agent-pill" data-step="3">4. Itinerary Agent</span>
+      <span class="badge rounded-pill tm-agent-pill" data-step="4">5. Budget Agent</span>
+      <span class="badge rounded-pill tm-agent-pill" data-step="5">6. Advisor Agent</span>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro footer() %}
+<footer class="tm-footer py-4 mt-5">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+    <div class="small">
+      <strong>TripMate AI</strong> &mdash; Multi-Agent Travel Planning Powered by LangGraph, Groq, Tavily &amp; AviationStack
+    </div>
+    <div class="small text-white-50">
+      Estimates are for planning only; confirm live prices before booking.
+    </div>
+  </div>
+</footer>
+{% endmacro %}

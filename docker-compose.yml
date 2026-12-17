@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tripmate_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tripmate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tripmate_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-tripmate_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - tripmate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tripmate} -d ${POSTGRES_DB:-tripmate_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: tripmate_web
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tripmate}:${POSTGRES_PASSWORD:-tripmate_pass}@postgres:5432/${POSTGRES_DB:-tripmate_db}
+      HOST: 0.0.0.0
+      PORT: 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  tripmate_pgdata:
